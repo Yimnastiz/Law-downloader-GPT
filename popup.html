@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Law Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">§</span>
+      <h1>Law Downloader</h1>
+    </div>
+    <p>เครื่องมือช่วยค้นหาและดาวน์โหลดเอกสารกฎหมายจากเว็บไซต์ต่าง ๆ เพื่อประหยัดเวลาในการรวบรวมเอกสาร</p>
+  </header>
+
+  <main>
+    <button id="scan-button" class="scan-button" type="button">
+      <span class="search-icon" aria-hidden="true"></span>
+      สแกนหาเอกสาร
+    </button>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title">รายการเอกสาร</h2>
+      <div class="empty-state">
+        <span class="document-icon" aria-hidden="true"></span>
+        <p class="status" id="scan-status" role="status">ยังไม่ได้สแกนเอกสาร</p>
+        <p class="hint">รายการเอกสารที่ค้นพบจะแสดงในพื้นที่นี้</p>
+      </div>
+      <ul id="document-list" class="document-list" aria-label="เอกสารที่ค้นพบ"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Law Downloader</span>
+    <span>เวอร์ชัน <span id="version"></span></span>
+  </footer>
+</body>
+</html>
