@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>หน้าทดสอบ Law Downloader</title>
+</head>
+<body>
+  <h1>หน้าทดสอบการสแกน PDF</h1>
+  <p>เปิดส่วนขยายและกดสแกนหาเอกสาร ควรพบ PDF 4 รายการ (ลิงก์สมมติใช้ทดสอบการตรวจจับเท่านั้น)</p>
+  <ul>
+    <li><a href="https://ratchakitcha.soc.go.th/documents/141457.pdf">ราชกิจจานุเบกษา (URL แบบเต็ม)</a></li>
+    <li><a href="./documents/local-test.pdf">เอกสารทดสอบ (Relative URL)</a></li>
+    <li><a href="https://judgement-api.admincourt.go.th/v1/media/uploads/CaseFile/view/01011-650110-1f-691208-0000857006.pdf">คำพิพากษาศาลปกครอง (Subdomain)</a></li>
+    <li><a href="https://ratchakitcha.soc.go.th/documents/141457.pdf#page=2">ราชกิจจานุเบกษา (ลิงก์ซ้ำ)</a></li>
+    <li><a href="./documents/local-test.pdf">เอกสารทดสอบ (ลิงก์ซ้ำ)</a></li>
+    <li><a href="https://example.com/documents/uppercase.PDF?download=1#page=3">นามสกุลตัวพิมพ์ใหญ่และ Query string</a></li>
+    <li><a href="https://example.com/index.html">เว็บไซต์ทั่วไป (ไม่ใช่ PDF)</a></li>
+    <li><a href="https://example.com/download?file=sample.pdf">URL ไม่มีนามสกุล PDF ที่ท้าย path</a></li>
+  </ul>
+  <p>ไฟล์ local-test.pdf และ uppercase.PDF เป็นตัวอย่างสำหรับตรวจสอบ URL จึงไม่มีไฟล์จริงให้เปิด</p>
+</body>
+</html>

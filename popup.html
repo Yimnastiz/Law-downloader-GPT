@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Law Downloader</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="scanner.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
@@ -17,17 +18,25 @@
   </header>
 
   <main>
+    <section class="site-info" aria-label="เว็บไซต์ปัจจุบัน">
+      <span class="site-label">เว็บไซต์ปัจจุบัน</span>
+      <strong id="site-title">กำลังตรวจสอบเว็บไซต์…</strong>
+      <span id="site-url"></span>
+    </section>
     <button id="scan-button" class="scan-button" type="button">
       <span class="search-icon" aria-hidden="true"></span>
       สแกนหาเอกสาร
     </button>
 
-    <section class="results" aria-labelledby="results-title">
-      <h2 id="results-title">รายการเอกสาร</h2>
+    <section class="results" id="results" aria-labelledby="results-title" aria-busy="false">
+      <div class="results-heading">
+        <h2 id="results-title">รายการเอกสาร</h2>
+        <span id="result-count">0 รายการ</span>
+      </div>
       <div class="empty-state">
         <span class="document-icon" aria-hidden="true"></span>
         <p class="status" id="scan-status" role="status">ยังไม่ได้สแกนเอกสาร</p>
-        <p class="hint">รายการเอกสารที่ค้นพบจะแสดงในพื้นที่นี้</p>
+        <p class="hint" id="scan-hint">รายการเอกสารที่ค้นพบจะแสดงในพื้นที่นี้</p>
       </div>
       <ul id="document-list" class="document-list" aria-label="เอกสารที่ค้นพบ"></ul>
     </section>

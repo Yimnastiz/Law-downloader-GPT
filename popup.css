@@ -169,3 +169,77 @@ footer {
   color: #53657b;
   font-size: 12px;
 }
+
+.site-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.site-label {
+  color: #53657b;
+  font-size: 12px;
+}
+
+#site-url {
+  color: #53657b;
+  font-size: 12px;
+  max-height: 65px;
+  overflow: auto;
+}
+
+.scan-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#result-count {
+  color: #53657b;
+  font-size: 12px;
+}
+
+.document-icon[hidden] {
+  display: none;
+}
+
+.document-list {
+  list-style: none;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.document-list li {
+  padding: 10px 4px;
+  border-bottom: 1px solid #dce3eb;
+  overflow-wrap: anywhere;
+}
+
+.document-list li:last-child {
+  border-bottom: 0;
+}
+
+.document-name {
+  display: block;
+  font-weight: 600;
+}
+
+.document-url {
+  display: block;
+  margin-top: 4px;
+  color: #244b70;
+  font-size: 12px;
+}
