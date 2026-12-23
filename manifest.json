@@ -1,9 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Law Downloader GPT",
-  "version": "0.3.0",
-  "permissions": ["activeTab", "scripting"],
+  "version": "0.4.0",
+  "permissions": ["activeTab", "scripting", "downloads", "storage"],
   "description": "เครื่องมือช่วยค้นหาและดาวน์โหลดเอกสารกฎหมายจากเว็บไซต์ต่าง ๆ",
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Law Downloader",
     "default_popup": "popup.html"

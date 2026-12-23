@@ -44,10 +44,13 @@ function showStatus(status, hint) {
 
 function getVisibleDocuments() {
   const query = searchInput.value.trim().normalize("NFC").toLocaleLowerCase();
-  return allDocuments.filter(item =>
+  const matches = allDocuments.filter(item =>
     (!selectedOnly || selectedUrls.has(item.url))
     && item.name.normalize("NFC").toLocaleLowerCase().includes(query)
   );
+  // รักษาลำดับจากการสแกนภายในแต่ละกลุ่ม
+  return matches.filter(item => selectedUrls.has(item.url))
+    .concat(matches.filter(item => !selectedUrls.has(item.url)));
 }
 
 function updateSelectionSummary(visibleDocuments = getVisibleDocuments()) {
@@ -56,9 +59,8 @@ function updateSelectionSummary(visibleDocuments = getVisibleDocuments()) {
   visibleCount.textContent = "แสดง " + visibleDocuments.length + " รายการ";
   selectVisibleButton.disabled = !visibleDocuments.some(item => !selectedUrls.has(item.url));
   clearSelectionButton.disabled = selectedUrls.size === 0;
-  downloadButton.disabled = selectedUrls.size === 0;
-  downloadButton.textContent = "ดาวน์โหลดเอกสารที่เลือก (" + selectedUrls.size + ")";
-  downloadStatus.textContent = "ระบบดาวน์โหลดจะเปิดใช้งานในขั้นตอนถัดไป";
+  closeConfirmation();
+  updateDownloadButton();
 }
 
 function setView(onlySelected) {
@@ -73,6 +75,7 @@ function createDocumentRow(item) {
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.checked = selectedUrls.has(item.url);
+  checkbox.value = item.url;
 
   const label = document.createElement("label");
   label.className = "document-selection";
@@ -105,15 +108,11 @@ function createDocumentRow(item) {
     } else {
       selectedUrls.delete(item.url);
     }
-    if (selectedOnly) {
-      // เอารายการที่ยกเลิกออกจากมุมมองทันที โดยรักษาตำแหน่งเลื่อน
-      const scrollTop = documentList.scrollTop;
-      renderDocuments();
-      documentList.scrollTop = scrollTop;
-    } else {
-      row.classList.toggle("is-selected", checkbox.checked);
-      updateSelectionSummary();
-    }
+    const scrollTop = documentList.scrollTop;
+    renderDocuments();
+    documentList.scrollTop = scrollTop;
+    const replacement = [...documentList.querySelectorAll("input")].find(input => input.value === item.url);
+    (replacement || showSelectedButton).focus({ preventScroll: true });
   });
   return row;
 }
@@ -189,9 +188,122 @@ clearSelectionButton.addEventListener("click", () => {
   selectedUrls.clear();
   renderDocuments();
 });
+const queuePanel = document.getElementById("queue-panel");
+const cancelQueueButton = document.getElementById("cancel-queue");
+const retryButton = document.getElementById("retry-failed");
+const confirmPanel = document.getElementById("confirm-panel");
+const confirmButton = document.getElementById("confirm-download");
+let queue = null;
+let queueReady = false;
+let commandPending = false;
+
+function queueIsBusy() {
+  return queue?.items.some(item => ["pending", "starting", "downloading"].includes(item.status));
+}
+
+function closeConfirmation() {
+  confirmPanel.hidden = true;
+}
+
+function updateDownloadButton() {
+  const busy = queueIsBusy();
+  downloadButton.disabled = !queueReady || commandPending || busy || selectedUrls.size === 0;
+  downloadButton.textContent = busy
+    ? "กำลังดำเนินการดาวน์โหลด…"
+    : "ดาวน์โหลดเอกสารที่เลือก (" + selectedUrls.size + ")";
+  if (busy || commandPending || selectedUrls.size === 0) closeConfirmation();
+  cancelQueueButton.disabled = commandPending;
+  retryButton.disabled = commandPending;
+}
+
+function renderQueue(value) {
+  queue = value;
+  queuePanel.hidden = !queue || !queue.items.length;
+  updateDownloadButton();
+  if (queuePanel.hidden) return;
+
+  const waiting = queue.items.filter(item => item.status === "pending").length;
+  const active = queue.items.find(item => ["starting", "downloading"].includes(item.status));
+  const complete = queue.items.filter(item => item.status === "complete").length;
+  const failed = queue.items.filter(item => item.status === "failed");
+  const canceled = queue.items.filter(item => item.status === "canceled").length;
+  const total = queue.items.length;
+  const done = complete + failed.length + canceled;
+  const busy = queueIsBusy();
+
+  document.getElementById("queue-title").textContent = busy
+    ? (queue.cancelRequested ? "กำลังยกเลิกคิว" : "กำลังดาวน์โหลด")
+    : (canceled ? "ยกเลิกคิวแล้ว" : "สรุปการดาวน์โหลด");
+  document.getElementById("queue-progress-label").textContent = done + " / " + total + " ไฟล์";
+  const progress = document.getElementById("queue-progress");
+  progress.max = total;
+  progress.value = done;
+  document.getElementById("queue-waiting").textContent = "รอ " + waiting;
+  document.getElementById("queue-complete").textContent = "สำเร็จ " + complete;
+  document.getElementById("queue-failed").textContent = "ล้มเหลว " + failed.length;
+  const canceledLabel = document.getElementById("queue-canceled");
+  canceledLabel.hidden = canceled === 0;
+  canceledLabel.textContent = "ยกเลิก " + canceled;
+  const current = document.getElementById("queue-current");
+  current.textContent = active ? active.name : (busy ? "กำลังเตรียมไฟล์ถัดไป" : "");
+  current.title = active ? active.name + (active.error ? " — " + active.error : "") : "";
+  cancelQueueButton.hidden = !busy;
+  retryButton.hidden = busy || !failed.some(item => item.retryable);
+
+  const errors = document.getElementById("queue-errors");
+  errors.hidden = failed.length === 0;
+  const fragment = document.createDocumentFragment();
+  for (const item of failed) {
+    const row = document.createElement("li");
+    row.textContent = item.name + " — " + item.error;
+    fragment.append(row);
+  }
+  document.getElementById("queue-error-list").replaceChildren(fragment);
+}
+
+async function queueCommand(action, documents) {
+  if (commandPending) return;
+  commandPending = true;
+  downloadStatus.textContent = "";
+  updateDownloadButton();
+  try {
+    const response = await chrome.runtime.sendMessage({ action, documents });
+    if (!response?.ok) throw new Error(response?.error || "ไม่สามารถติดต่อระบบดาวน์โหลด");
+    queueReady = true;
+    const data = await chrome.storage.local.get("downloadQueue");
+    renderQueue(data.downloadQueue || null);
+  } catch (error) {
+    downloadStatus.textContent = String(error.message || error);
+  } finally {
+    commandPending = false;
+    updateDownloadButton();
+  }
+}
+
 downloadButton.addEventListener("click", () => {
-  downloadStatus.textContent = "เลือก " + selectedUrls.size + " ไฟล์แล้ว ระบบดาวน์โหลดจะเปิดใช้งานในขั้นตอนถัดไป";
+  document.getElementById("confirm-label").textContent =
+    "ดาวน์โหลด " + selectedUrls.size + " ไฟล์ไปยัง Law Downloader ในโฟลเดอร์ Downloads?";
+  confirmPanel.hidden = false;
+  confirmButton.focus();
 });
+document.getElementById("dismiss-confirm").addEventListener("click", closeConfirmation);
+confirmButton.addEventListener("click", () => {
+  const documents = allDocuments
+    .filter(item => selectedUrls.has(item.url))
+    .map(item => ({ name: item.name, url: item.url }));
+  closeConfirmation();
+  void queueCommand("startQueue", documents);
+});
+cancelQueueButton.addEventListener("click", () => void queueCommand("cancelQueue"));
+retryButton.addEventListener("click", () => void queueCommand("retryFailed"));
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.downloadQueue) {
+    renderQueue(changes.downloadQueue.newValue || null);
+  }
+});
+void queueCommand("getQueue");
+
 
 // แสดงชื่อและ URL ของแท็บตั้งแต่เปิด Popup
 scanButton.disabled = true;

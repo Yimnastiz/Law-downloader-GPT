@@ -12,23 +12,19 @@
   <header class="header">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">§</span>
-      <div>
-        <h1>Law Downloader</h1>
-        <p>เครื่องมือค้นหาและรวบรวมเอกสารกฎหมาย</p>
-      </div>
+      <h1>Law Downloader</h1>
     </div>
+    <span class="version">v<span id="version"></span></span>
   </header>
 
   <main>
     <div class="site-toolbar">
       <section class="site-info" aria-label="เว็บไซต์ปัจจุบัน">
-        <span class="site-label">เว็บไซต์ปัจจุบัน</span>
         <strong id="site-title">กำลังตรวจสอบเว็บไซต์…</strong>
         <span id="site-url"></span>
       </section>
-      <button id="scan-button" class="scan-button" type="button">
-        <span class="search-icon" aria-hidden="true"></span>
-        สแกนหาเอกสาร
+      <button id="scan-button" class="secondary-button" type="button">
+        <span class="search-icon" aria-hidden="true"></span> สแกนหาเอกสาร
       </button>
     </div>
 
@@ -36,40 +32,67 @@
       <div class="results-heading">
         <h2 id="results-title">รายการเอกสาร</h2>
         <div class="counts" aria-live="polite">
-          <span id="result-count">ทั้งหมด 0</span>
-          <span id="selected-count">เลือกแล้ว 0</span>
+          <span id="result-count">ทั้งหมด 0 รายการ</span>
+          <span id="selected-count">เลือกแล้ว 0 รายการ</span>
         </div>
       </div>
       <div id="document-controls" class="document-controls" hidden>
         <div class="search-row">
-          <label for="document-search">ค้นหาจากชื่อเอกสาร</label>
-          <input id="document-search" type="search" placeholder="พิมพ์ชื่อเอกสารที่ต้องการ" autocomplete="off">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="document-search" type="search" aria-label="ค้นหาจากชื่อเอกสาร" placeholder="ค้นหาชื่อเอกสาร…" autocomplete="off">
         </div>
-        <div class="filter-row" role="group" aria-label="ตัวกรองรายการ">
-          <button id="show-all" type="button" aria-pressed="true">ทั้งหมด</button>
-          <button id="show-selected" type="button" aria-pressed="false">เลือกแล้ว</button>
+        <div class="actions-row">
+          <div class="filter-row" role="group" aria-label="ตัวกรองรายการ">
+            <button id="show-all" type="button" aria-pressed="true">ทั้งหมด</button>
+            <button id="show-selected" type="button" aria-pressed="false">เลือกแล้ว</button>
+          </div>
+          <div class="selection-row">
+            <button id="select-visible" type="button">เลือกที่แสดงทั้งหมด</button>
+            <button id="clear-selection" type="button">ยกเลิกทั้งหมด</button>
+          </div>
         </div>
-        <div class="selection-row">
-          <span id="visible-count" aria-live="polite">แสดง 0 รายการ</span>
-          <button id="select-visible" type="button">เลือกทั้งหมดที่แสดง</button>
-          <button id="clear-selection" type="button">ยกเลิกทั้งหมด</button>
-        </div>
+        <span id="visible-count" class="hint" aria-live="polite">แสดง 0 รายการ</span>
       </div>
       <p class="status" id="scan-status" role="status">ยังไม่ได้สแกนเอกสาร</p>
-      <p class="hint" id="scan-hint">รายการเอกสารที่ค้นพบจะแสดงในพื้นที่นี้</p>
+      <p class="hint" id="scan-hint">เปิดหน้าเว็บที่มีเอกสาร แล้วกดสแกนหาเอกสาร</p>
       <p id="filter-empty" class="filter-empty" role="status" hidden></p>
       <ul id="document-list" class="document-list" aria-label="เอกสารที่ค้นพบ"></ul>
     </section>
 
+    <section id="queue-panel" class="queue-panel" aria-label="สถานะดาวน์โหลด" hidden>
+      <div class="queue-heading">
+        <strong id="queue-title"></strong>
+        <span id="queue-progress-label"></span>
+      </div>
+      <progress id="queue-progress" aria-label="ความคืบหน้าดาวน์โหลด" max="1" value="0"></progress>
+      <div class="queue-summary" aria-live="polite">
+        <span id="queue-waiting"></span>
+        <span id="queue-complete" class="success"></span>
+        <span id="queue-failed" class="failure"></span>
+        <span id="queue-canceled" hidden></span>
+      </div>
+      <div class="queue-actions">
+        <span id="queue-current" class="hint"></span>
+        <button id="cancel-queue" class="text-button" type="button" hidden>ยกเลิกคิว</button>
+        <button id="retry-failed" class="text-button" type="button" hidden>ลองไฟล์ที่ล้มเหลวอีกครั้ง</button>
+      </div>
+      <details id="queue-errors" hidden>
+        <summary>รายละเอียดไฟล์ที่ดาวน์โหลดไม่สำเร็จ</summary>
+        <ul id="queue-error-list"></ul>
+      </details>
+    </section>
+
     <div class="download-area">
-      <button id="download-selected" class="scan-button" type="button" disabled>ดาวน์โหลดเอกสารที่เลือก (0)</button>
-      <p id="download-status" class="hint" role="status">ระบบดาวน์โหลดจะเปิดใช้งานในขั้นตอนถัดไป</p>
+      <div id="confirm-panel" class="confirm-panel" hidden>
+        <p id="confirm-label"></p>
+        <button id="dismiss-confirm" class="text-button" type="button">ยกเลิก</button>
+        <button id="confirm-download" class="primary-button" type="button">ยืนยัน</button>
+      </div>
+      <button id="download-selected" class="primary-button" type="button" disabled>
+        ดาวน์โหลดเอกสารที่เลือก (0)
+      </button>
+      <p id="download-status" class="hint" role="status"></p>
     </div>
   </main>
-
-  <footer>
-    <span>Law Downloader</span>
-    <span>เวอร์ชัน <span id="version"></span></span>
-  </footer>
 </body>
 </html>
