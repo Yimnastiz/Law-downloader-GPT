@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>หน้าทดสอบ Law Downloader — 500 รายการ</title>
+</head>
+<body>
+  <h1>หน้าทดสอบการจัดการเอกสาร 500 รายการ</h1>
+  <p>รายการสมมติสำหรับทดสอบเท่านั้น ไม่มีไฟล์ PDF จริง เปิดส่วนขยายและกดสแกนหาเอกสาร ควรพบ 500 รายการ</p>
+  <p>ค้นหาคำว่า สัญญา, ภาษี, หรือ แรงงาน ควรพบ 100 รายการต่อคำ และสามารถรวมการเลือกจากหลายคำค้นหาได้</p>
+  <ul id="test-list"></ul>
+  <script>
+    const topics = ["สัญญา", "ภาษี", "แรงงาน", "ที่ดิน", "สิ่งแวดล้อม"];
+    const list = document.getElementById("test-list");
+    for (let i = 1; i <= 500; i++) {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "https://example.invalid/test-documents/document-" + i + ".pdf";
+      link.textContent = "เอกสารทดสอบ " + topics[(i - 1) % topics.length] + " ฉบับที่ " + i;
+      row.append(link);
+      list.append(row);
+    }
+    // ลิงก์ซ้ำและลิงก์ทั่วไป ไม่ควรเพิ่มจำนวน PDF
+    const duplicate = document.createElement("a");
+    duplicate.href = "https://example.invalid/test-documents/document-1.pdf#page=2";
+    duplicate.textContent = "เอกสารซ้ำ";
+    const other = document.createElement("a");
+    other.href = "https://example.invalid/test.html";
+    other.textContent = "เว็บไซต์ทั่วไป";
+    document.body.append(duplicate, document.createTextNode(" "), other);
+  </script>
+</body>
+</html>

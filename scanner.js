@@ -53,8 +53,19 @@ function collectPageLinks() {
   return { baseUrl: document.baseURI, pageUrl: location.href, title: document.title, links };
 }
 
+// ข้อมูลจริงที่ตรวจพบ และพื้นที่ metadata สำหรับหมวดหมู่ วันที่ หรือรายละเอียดในอนาคต
+function createPdfDocument(name, url, pageUrl) {
+  return {
+    name: name.trim().replace(/\s+/g, " ") || getDocumentName(url),
+    url,
+    type: "PDF",
+    source: { pageUrl },
+    metadata: {}
+  };
+}
+
 // จุดรวมผลลัพธ์สำหรับตัวสแกนทั่วไปและ Site Adapter ในอนาคต
-function collectPdfDocuments(links, baseUrl) {
+function collectPdfDocuments(links, baseUrl, pageUrl = baseUrl) {
   const documents = new Map();
 
   for (const link of links) {
@@ -63,10 +74,7 @@ function collectPdfDocuments(links, baseUrl) {
       continue;
     }
 
-    documents.set(url, {
-      name: link.name.trim().replace(/\s+/g, " ") || getDocumentName(url),
-      url
-    });
+    documents.set(url, createPdfDocument(link.name, url, pageUrl));
   }
 
   return [...documents.values()];
@@ -78,7 +86,7 @@ async function scanTab(tab) {
     return {
       title: tab.title,
       pageUrl: tab.url,
-      documents: [{ name: tab.title?.trim() || getDocumentName(directUrl), url: directUrl }]
+      documents: [createPdfDocument(tab.title || "", directUrl, tab.url)]
     };
   }
 
@@ -96,6 +104,6 @@ async function scanTab(tab) {
   return {
     title: page.title,
     pageUrl: page.pageUrl,
-    documents: collectPdfDocuments(page.links, page.baseUrl)
+    documents: collectPdfDocuments(page.links, page.baseUrl, page.pageUrl)
   };
 }
